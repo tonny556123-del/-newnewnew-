@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>情緒比手畫腳</title>
+<style>
+  * {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background-color: #22433a;
+    color: #f4f1e8;
+    font-family: "PingFang TC", "Hiragino Sans", "Heiti TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+
+  body {
+    background-image: -webkit-radial-gradient(30% 0%, ellipse, rgba(255, 255, 255, 0.08), transparent 60%);
+    background-image: radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, 0.08), transparent 60%);
+    padding: 20px 16px 48px 16px;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(48px, env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* 頂部標題列 */
+  .header {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-align-items: flex-end;
+    align-items: flex-end;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .title-group {
+    margin-right: 16px;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    color: #f4f1e8;
+  }
+
+  .sub {
+    margin: 6px 0 0 0;
+    font-size: 16px;
+    color: #b9cdc4;
+  }
+
+  .count-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(255, 201, 60, 0.14);
+    border: 1px solid rgba(255, 201, 60, 0.45);
+    color: #ffc93c;
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+    margin-bottom: 6px;
+  }
+
+  /* 主卡片舞台 */
+  .stage {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto 16px auto;
+  }
+
+  .card {
+    width: 100%;
+    min-height: 320px;
+    padding: 32px 28px;
+    border-radius: 22px;
+    background-color: #fffdf7;
+    color: #1d2a26;
+    -webkit-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.32);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.32);
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-align-items: center;
+    align-items: center;
+    text-align: center;
+    -webkit-transition: -webkit-transform 0.22s ease;
+    transition: transform 0.22s ease;
+  }
+
+  .card.pop {
+    -webkit-transform: scale(0.97);
+    transform: scale(0.97);
+  }
+
+  .card.back {
+    background-color: #ffc93c;
+    background-image: -webkit-repeating-linear-gradient(45deg, #ffb703 0px, #ffb703 14px, #ffc93c 14px, #ffc93c 28px);
+    background-image: repeating-linear-gradient(45deg, #ffb703 0px, #ffb703 14px, #ffc93c 14px, #ffc93c 28px);
+    color: #3a2a00;
+  }
+
+  .card > * {
+    margin-top: 7px;
+    margin-bottom: 7px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .tag-easy   { background-color: #d6f0dc; color: #1d5b2d; }
+  .tag-medium { background-color: #fff0bf; color: #6b4e00; }
+  .tag-hard   { background-color: #ffd9cf; color: #8a2a12; }
+
+  .big-text {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.3;
+    word-break: break-word;
+    max-width: 100%;
+  }
+
+  .card.back .big-text {
+    font-size: 34px;
+  }
+
+  .sub-card-text {
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .emo-text {
+    font-size: 28px;
+    font-weight: 800;
+    color: #c2410c;
+    line-height: 1.35;
+  }
+
+  .hint-text {
+    font-size: 16px;
+    color: #5d6b66;
+    line-height: 1.5;
+  }
+
+  /* 計時器 */
+  .timer-num {
+    font-size: 112px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: #1d2a26;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-num.low {
+    color: #d9480f;
+  }
+
+  .timer-num.timeup-text {
+    font-size: 64px;
+  }
+
+  .bar-track {
+    width: 100%;
+    max-width: 520px;
+    height: 12px;
+    background-color: #e8e4d8;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background-color: #ff7a59;
+    border-radius: 999px;
+    -webkit-transition: width 0.9s linear;
+    transition: width 0.9s linear;
+  }
+
+  /* 按鈕列 */
+  .ctrl {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-justify-content: center;
+    justify-content: center;
+    margin: 0 auto 24px auto;
+    max-width: 720px;
+  }
+
+  .btn {
+    display: inline-block;
+    min-height: 52px;
+    padding: 12px 24px;
+    margin: 6px;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #f4f1e8;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .btn:active {
+    -webkit-transform: scale(0.97);
+    transform: scale(0.97);
+  }
+
+  .btn-main {
+    background-color: #ffc93c;
+    border-color: #ffc93c;
+    color: #2a1f00;
+    font-size: 20px;
+    padding: 12px 32px;
+  }
+
+  .btn-small {
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 16px;
+    margin: 4px 0;
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* 設定區塊 */
+  .panel {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto 20px auto;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .panel h2 {
+    margin: 0 0 12px 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: #f4f1e8;
+  }
+
+  .row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .opt-label {
+    display: -webkit-inline-flex;
+    display: inline-flex;
+    -webkit-align-items: center;
+    align-items: center;
+    min-height: 44px;
+    margin-right: 20px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .opt-label input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin: 0 8px 0 0;
+  }
+
+  .num-input {
+    width: 82px;
+    height: 42px;
+    margin-left: 8px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: rgba(0, 0, 0, 0.25);
+    color: #f4f1e8;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .note {
+    margin: 12px 0 0 0;
+    font-size: 14px;
+    color: #b9cdc4;
+    line-height: 1.5;
+  }
+
+  /* 全部題目清單 */
+  .deck-box {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+  }
+
+  .deck-toggle {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 20px;
+    border: 0;
+    background: transparent;
+    color: #f4f1e8;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+  }
+
+  .deck-list-wrap {
+    display: none;
+    padding: 0 16px 16px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .deck-list-wrap.open {
+    display: block;
+  }
+
+  .q-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  .q-table th,
+  .q-table td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    vertical-align: middle;
+  }
+
+  .q-table th {
+    color: #b9cdc4;
+    font-weight: 600;
+  }
+
+  .q-table td.col-id {
+    width: 42px;
+    text-align: right;
+    padding-right: 12px;
+    color: #b9cdc4;
+  }
+
+  .q-table td.col-lv {
+    width: 76px;
+    white-space: nowrap;
+  }
+
+  .q-table tr.used td {
+    opacity: 0.42;
+    text-decoration: line-through;
+  }
+
+  /* 無法執行 JS 時的提醒樣式（例如 iPad 檔案 App 快速檢視） */
+  .fallback-warn {
+    color: #8a2a12;
+    background-color: #fff3cd;
+    border: 2px solid #ffc93c;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: left;
+  }
+
+  /* 窄螢幕（iPad 分割視窗或手機直向） */
+  @media (max-width: 640px) {
+    h1 { font-size: 28px; }
+    .card { min-height: 260px; padding: 24px 18px; }
+    .big-text { font-size: 28px; }
+    .card.back .big-text { font-size: 26px; }
+    .emo-text { font-size: 22px; }
+    .timer-num { font-size: 84px; }
+    .timer-num.timeup-text { font-size: 48px; }
+
+    .q-table, .q-table thead, .q-table tbody, .q-table tr, .q-table td {
+      display: block;
+      width: 100%;
+    }
+    .q-table thead {
+      display: none;
+    }
+    .q-table tr {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .q-table td {
+      border: 0;
+      padding: 3px 0;
+      text-align: left !important;
+      width: 100% !important;
+    }
+    .q-table td.col-id {
+      font-size: 13px;
+      padding-right: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title-group">
+      <h1>情緒比手畫腳</h1>
+      <p class="sub">不說話，只用表情和動作，讓全班猜出心情與情境。</p>
+    </div>
+    <div class="count-badge" id="count">共 30 張牌</div>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="fallback-warn">
+        <strong>無法啟動互動功能</strong><br>
+        如果您是在 iPad 的「檔案」App、LINE 或雲端硬碟中直接點開此檔案，系統的「快速檢視」模式會封鎖網頁程式（JavaScript），導致無法抽牌與計時。<br><br>
+        <strong>解決方式：</strong>請將此檔案上傳至免費網頁空間（例如 GitHub Pages），或是使用支援開啟本機網頁的 iPad App（如 HTML Viewer Q）開啟，即可正常遊玩。
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrl" id="ctrl"></div>
+
+  <div class="panel">
+    <h2>設定</h2>
+    <div class="row">
+      <label class="opt-label"><input type="checkbox" class="lv-chk" value="簡單" checked> 簡單</label>
+      <label class="opt-label"><input type="checkbox" class="lv-chk" value="中等" checked> 中等</label>
+      <label class="opt-label"><input type="checkbox" class="lv-chk" value="困難" checked> 困難</label>
+    </div>
+    <div class="row">
+      <label class="opt-label">表演秒數
+        <input type="number" class="num-input" id="secs" min="10" max="300" step="5" value="60" inputmode="numeric">
+      </label>
+      <label class="opt-label"><input type="checkbox" id="order"> 依難度由簡到難抽</label>
+    </div>
+    <div class="row" style="margin-bottom:0;">
+      <button type="button" class="btn btn-small" id="resetDeck">重新洗牌（所有題目放回）</button>
+    </div>
+    <p class="note">建議流程：抽牌 → 請表演者上台偷看題目 → 開始計時並蓋牌 → 全班搶答 → 公布答案。</p>
+  </div>
+
+  <div class="deck-box">
+    <button type="button" class="deck-toggle" id="deckToggle">
+      <span>全部 30 題</span>
+      <span id="deckArrow">▼</span>
+    </button>
+    <div class="deck-list-wrap" id="deckListWrap">
+      <table class="q-table">
+        <thead>
+          <tr>
+            <th style="width:42px;text-align:right;padding-right:12px;">#</th>
+            <th style="width:76px;">難度</th>
+            <th>情境</th>
+            <th>參考情緒</th>
+          </tr>
+        </thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var RAW = [
+    ["簡單", "考試考了 100 分", "開心、得意"],
+    ["簡單", "走路踢到桌腳", "痛、生氣"],
+    ["簡單", "抽中大獎", "驚喜、興奮"],
+    ["簡單", "被突然從背後嚇一跳", "驚嚇"],
+    ["簡單", "等公車等很久，車子還是沒來", "不耐煩"],
+    ["簡單", "吃到很難吃的營養午餐", "噁心、嫌棄"],
+    ["簡單", "熬夜打電動，隔天早上上課", "疲倦、想睡"],
+    ["簡單", "看到一隻很可愛的小狗", "喜愛"],
+    ["簡單", "手機掉進水裡", "驚慌、懊惱"],
+    ["簡單", "上台前一刻，輪到自己報告", "緊張"],
+    ["中等", "考試考差了，不敢拿考卷回家", "擔心、害怕"],
+    ["中等", "好朋友記得自己的生日", "感動"],
+    ["中等", "分組時，一直沒有人找自己", "失落、尷尬"],
+    ["中等", "被冤枉偷拿東西", "委屈、生氣"],
+    ["中等", "第一天到新學校", "緊張、不安"],
+    ["中等", "上台報告講錯，台下有人笑", "丟臉"],
+    ["中等", "跟好朋友吵架後，在走廊遇到他", "尷尬、彆扭"],
+    ["中等", "練習很久的比賽輸了", "沮喪、不甘心"],
+    ["中等", "不小心弄壞同學的東西", "愧疚、緊張"],
+    ["中等", "看到別人都有新手機，只有自己沒有", "羨慕"],
+    ["中等", "在大家面前被老師稱讚", "害羞、開心"],
+    ["中等", "一直舉手，老師都沒點到自己", "失望"],
+    ["中等", "寵物生病了", "擔心、難過"],
+    ["中等", "終於完成拖很久的作業", "鬆一口氣"],
+    ["困難", "好朋友要轉學了，還笑著跟大家道別", "捨不得、難過但假裝沒事"],
+    ["困難", "大家在笑一個笑話，只有自己聽不懂", "困惑、格格不入"],
+    ["困難", "想跟喜歡的同學說話，但不敢開口", "害羞、猶豫"],
+    ["困難", "被誤會之後，對方來道歉", "釋懷、原諒"],
+    ["困難", "一直被拿來跟兄弟姊妹比較", "無奈、委屈"],
+    ["困難", "有同學默默幫了自己一個忙", "溫暖、感謝"]
+  ];
+
+  var Q = [];
+  for (var i = 0; i < RAW.length; i++) {
+    Q.push({ id: i + 1, lv: RAW[i][0], s: RAW[i][1], e: RAW[i][2] });
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function tagClass(lv) {
+    if (lv === "簡單") return "tag-easy";
+    if (lv === "中等") return "tag-medium";
+    return "tag-hard";
+  }
+
+  var store = {
+    get: function (key, defVal) {
+      try {
+        var v = window.localStorage.getItem("charades-v2-" + key);
+        return v ? JSON.parse(v) : defVal;
+      } catch (err) {
+        return defVal;
+      }
+    },
+    set: function (key, val) {
+      try {
+        window.localStorage.setItem("charades-v2-" + key, JSON.stringify(val));
+      } catch (err) {}
+    }
+  };
+
+  var usedList = store.get("used", []);
+  if (!Array.isArray(usedList)) usedList = [];
+
+  var cur = null;
+  var state = "idle";
+  var left = 0;
+  var totalSecs = 60;
+  var tick = null;
+
+  function isUsed(id) {
+    return usedList.indexOf(id) !== -1;
+  }
+
+  function markUsed(id) {
+    if (!isUsed(id)) {
+      usedList.push(id);
+      store.set("used", usedList);
+    }
+  }
+
+  function unmarkUsed(id) {
+    var idx = usedList.indexOf(id);
+    if (idx !== -1) {
+      usedList.splice(idx, 1);
+      store.set("used", usedList);
+    }
+  }
+
+  function getSelectedLevels() {
+    var chks = document.querySelectorAll(".lv-chk");
+    var arr = [];
+    for (var j = 0; j < chks.length; j++) {
+      if (chks[j].checked) arr.push(chks[j].value);
+    }
+    return arr;
+  }
+
+  function getPool() {
+    var levels = getSelectedLevels();
+    var res = [];
+    for (var j = 0; j < Q.length; j++) {
+      if (!isUsed(Q[j].id) && levels.indexOf(Q[j].lv) !== -1) {
+        res.push(Q[j]);
+      }
+    }
+    return res;
+  }
+
+  function getConfiguredSecs() {
+    var v = parseInt($("secs").value, 10);
+    if (isNaN(v)) v = 60;
+    if (v < 10) v = 10;
+    if (v > 300) v = 300;
+    return v;
+  }
+
+  function stopTimer() {
+    if (tick !== null) {
+      clearInterval(tick);
+      tick = null;
+    }
+  }
+
+  function startInterval() {
+    stopTimer();
+    tick = setInterval(function () {
+      left = left - 1;
+      if (left <= 0) {
+        stopTimer();
+        state = "timeup";
+        render();
+        return;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function animateCard() {
+    var c = $("card");
+    c.classList.add("pop");
+    setTimeout(function () {
+      c.classList.remove("pop");
+    }, 160);
+  }
+
+  function drawCard() {
+    var p = getPool();
+    if (!p.length) {
+      state = "idle";
+      render();
+      return;
+    }
+    var pick = null;
+    if ($("order").checked) {
+      var orderArr = ["簡單", "中等", "困難"];
+      var chosenLv = null;
+      for (var k = 0; k < orderArr.length; k++) {
+        for (var m = 0; m < p.length; m++) {
+          if (p[m].lv === orderArr[k]) {
+            chosenLv = orderArr[k];
+            break;
+          }
+        }
+        if (chosenLv) break;
+      }
+      var sub = [];
+      for (var n = 0; n < p.length; n++) {
+        if (p[n].lv === chosenLv) sub.push(p[n]);
+      }
+      pick = sub[Math.floor(Math.random() * sub.length)];
+    } else {
+      pick = p[Math.floor(Math.random() * p.length)];
+    }
+    cur = pick;
+    markUsed(pick.id);
+    state = "drawn";
+    render();
+    animateCard();
+  }
+
+  function startActing() {
+    totalSecs = getConfiguredSecs();
+    left = totalSecs;
+    state = "acting";
+    render();
+    startInterval();
+  }
+
+  function updateTimerDisplay() {
+    var tm = $("tm");
+    var tb = $("tb");
+    if (!tm) return;
+    tm.textContent = String(left);
+    if (left <= 10) {
+      tm.className = "timer-num low";
+    } else {
+      tm.className = "timer-num";
+    }
+    if (tb) {
+      var pct = Math.max(0, Math.min(100, (left / totalSecs) * 100));
+      tb.style.width = pct + "%";
+    }
+  }
+
+  function renderList() {
+    var html = "";
+    for (var j = 0; j < Q.length; j++) {
+      var q = Q[j];
+      var cls = isUsed(q.id) ? ' class="used"' : "";
+      html +=
+        "<tr" + cls + ">" +
+        '<td class="col-id">#' + q.id + "</td>" +
+        '<td class="col-lv"><span class="tag ' + tagClass(q.lv) + '">' + esc(q.lv) + "</span></td>" +
+        "<td>" + esc(q.s) + "</td>" +
+        "<td>" + esc(q.e) + "</td>" +
+        "</tr>";
+    }
+    $("list").innerHTML = html;
+  }
+
+  function render() {
+    var card = $("card");
+    var ctrl = $("ctrl");
+    var remaining = getPool().length;
+
+    $("count").textContent = "剩 " + remaining + " 張牌";
+    card.className = "card";
+
+    if (state === "idle") {
+      card.className = "card back";
+      if (remaining > 0) {
+        card.innerHTML =
+          '<div class="big-text">準備好了嗎？</div>' +
+          '<div class="sub-card-text">按下「抽一張牌」開始</div>';
+        ctrl.innerHTML =
+          '<button type="button" class="btn btn-main" data-act="draw">抽一張牌</button>';
+      } else {
+        card.innerHTML =
+          '<div class="big-text">牌抽完了！</div>' +
+          '<div class="sub-card-text">勾選其他難度，或按下「重新洗牌」</div>';
+        ctrl.innerHTML =
+          '<button type="button" class="btn btn-main" data-act="draw" disabled>抽一張牌</button>';
+      }
+    } else if (state === "drawn") {
+      card.className = "card back";
+      card.innerHTML =
+        '<span class="tag ' + tagClass(cur.lv) + '">' + esc(cur.lv) + "</span>" +
+        '<div class="big-text">請表演者上台</div>' +
+        '<div class="sub-card-text">其他同學先別看螢幕喔</div>';
+      ctrl.innerHTML =
+        '<button type="button" class="btn btn-main" data-act="peek">給表演者看題目</button>' +
+        '<button type="button" class="btn" data-act="skip">換一張</button>';
+    } else if (state === "peek") {
+      card.innerHTML =
+        '<span class="tag ' + tagClass(cur.lv) + '">' + esc(cur.lv) + "</span>" +
+        '<div class="big-text">' + esc(cur.s) + "</div>" +
+        '<div class="emo-text">' + esc(cur.e) + "</div>" +
+        '<div class="hint-text">記好了，就按「開始表演」蓋牌</div>';
+      ctrl.innerHTML =
+        '<button type="button" class="btn btn-main" data-act="start">開始表演（蓋牌計時）</button>' +
+        '<button type="button" class="btn" data-act="skip">換一張</button>';
+    } else if (state === "acting") {
+      card.innerHTML =
+        '<span class="tag ' + tagClass(cur.lv) + '">' + esc(cur.lv) + "</span>" +
+        '<div class="timer-num" id="tm"></div>' +
+        '<div class="bar-track"><span class="bar-fill" id="tb"></span></div>' +
+        '<div class="hint-text">猜猜看：他現在是什麼心情？發生了什麼事？</div>';
+      ctrl.innerHTML =
+        '<button type="button" class="btn btn-main" data-act="ans">公布答案</button>' +
+        '<button type="button" class="btn" data-act="pause">暫停</button>';
+      updateTimerDisplay();
+    } else if (state === "paused") {
+      card.innerHTML =
+        '<span class="tag ' + tagClass(cur.lv) + '">' + esc(cur.lv) + "</span>" +
+        '<div class="timer-num" id="tm"></div>' +
+        '<div class="bar-track"><span class="bar-fill" id="tb"></span></div>' +
+        '<div class="hint-text">暫停中</div>';
+      ctrl.innerHTML =
+        '<button type="button" class="btn btn-main" data-act="resume">繼續</button>' +
+        '<button type="button" class="btn" data-act="ans">公布答案</button>';
+      updateTimerDisplay();
+    } else if (state === "timeup") {
+      card.innerHTML =
+        '<span class="tag ' + tagClass(cur.lv) + '">' + esc(cur.lv) + "</span>" +
+        '<div class="timer-num low timeup-text">時間到！</div>' +
+        '<div class="hint-text">還有人想猜最後一次嗎？</div>';
+      ctrl.innerHTML =
+        '<button type="button" class="btn btn-main" data-act="ans">公布答案</button>' +
+        '<button type="button" class="btn" data-act="more">再給 15 秒</button>';
+    } else if (state === "answer") {
+      var extraHint = cur.lv === "困難"
+        ? '<div class="hint-text">想一想：他表面上看起來怎樣？心裡可能是什麼感覺？</div>'
+        : "";
+      card.innerHTML =
+        '<span class="tag ' + tagClass(cur.lv) + '">' + esc(cur.lv) + "</span>" +
+        '<div class="big-text">' + esc(cur.s) + "</div>" +
+        '<div class="emo-text">' + esc(cur.e) + "</div>" +
+        extraHint;
+      ctrl.innerHTML =
+        '<button type="button" class="btn btn-main" data-act="next">下一題</button>';
+    }
+
+    renderList();
+  }
+
+  function handleAction(act) {
+    if (act === "draw" || act === "next") {
+      drawCard();
+    } else if (act === "skip") {
+      if (!cur) return;
+      var oldId = cur.id;
+      var others = getPool();
+      if (others.length > 0) {
+        drawCard();
+        unmarkUsed(oldId);
+        render();
+      }
+    } else if (act === "peek") {
+      state = "peek";
+      render();
+      animateCard();
+    } else if (act === "start") {
+      startActing();
+    } else if (act === "pause") {
+      stopTimer();
+      state = "paused";
+      render();
+    } else if (act === "resume") {
+      state = "acting";
+      render();
+      startInterval();
+    } else if (act === "more") {
+      totalSecs = 15;
+      left = 15;
+      state = "acting";
+      render();
+      startInterval();
+    } else if (act === "ans") {
+      stopTimer();
+      state = "answer";
+      render();
+      animateCard();
+    }
+  }
+
+  $("ctrl").addEventListener("click", function (e) {
+    var target = e.target;
+    while (target && target !== $("ctrl")) {
+      if (target.tagName === "BUTTON" && !target.disabled) {
+        var act = target.getAttribute("data-act");
+        if (act) handleAction(act);
+        return;
+      }
+      target = target.parentNode;
+    }
+  });
+
+  $("resetDeck").addEventListener("click", function () {
+    usedList = [];
+    store.set("used", usedList);
+    stopTimer();
+    cur = null;
+    state = "idle";
+    render();
+  });
+
+  $("deckToggle").addEventListener("click", function () {
+    var wrap = $("deckListWrap");
+    var arrow = $("deckArrow");
+    if (wrap.classList.contains("open")) {
+      wrap.classList.remove("open");
+      arrow.textContent = "▼";
+    } else {
+      wrap.classList.add("open");
+      arrow.textContent = "▲";
+    }
+  });
+
+  var savedLv = store.get("lv", null);
+  var chks = document.querySelectorAll(".lv-chk");
+  for (var c = 0; c < chks.length; c++) {
+    if (Array.isArray(savedLv)) {
+      chks[c].checked = savedLv.indexOf(chks[c].value) !== -1;
+    }
+    chks[c].addEventListener("change", function () {
+      store.set("lv", getSelectedLevels());
+      render();
+    });
+  }
+
+  $("secs").value = store.get("secs", 60);
+  $("secs").addEventListener("change", function () {
+    var val = getConfiguredSecs();
+    $("secs").value = val;
+    store.set("secs", val);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === " " || e.keyCode === 32) && e.target === document.body) {
+      e.preventDefault();
+      var mainBtn = $("ctrl").querySelector(".btn-main");
+      if (mainBtn && !mainBtn.disabled) {
+        mainBtn.click();
+      }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
